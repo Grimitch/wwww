@@ -1,0 +1,104 @@
+#include <iostream>
+#include <windows.h>
+#include <algorithm>
+using namespace std;
+
+class Array {
+	unsigned int capacity = 10; // при створенні масиву, він одразу для себе робить запас пам'яті на 10 елементів
+	int* data = new int[capacity];
+	unsigned int length = 0; // фактична (реальна) кількість елементів, присутніх у масиві
+
+public:
+	Array() {}
+
+	void AddToBack(int value) {
+		if (length < capacity) 
+			data[length] = value;
+		else { 
+			capacity *= 2; 
+			int* temp = new int[capacity]; 
+			for (int i = 0; i < length; i++) {
+				temp[i] = data[i];
+			}
+			temp[length] = value;
+			delete[] data; 
+			data = temp; 
+		}
+		length++;
+	}
+
+	void AddToFront(int value) {
+		if (length < capacity) {
+			for (int i = length - 1; i >= 0; i--) { 
+				data[i + 1] = data[i];
+			}
+			data[0] = value;
+		}
+		else { 
+			capacity *= 2; 
+			int* temp = new int[capacity];
+			for (int i = 0; i < length; i++) {
+				temp[i + 1] = data[i];
+			}
+			temp[0] = value;
+			delete[] data; 
+			data = temp; 
+		}
+		length++;
+	}
+
+	void RemoveFromBack() {
+		if (length == 0) {
+			cout << "massive is empty, delete nema chogo!\n";
+			return;
+		}
+		int* temp = new int[length - 1];
+		for (int i = 0; i < length - 1; i++)
+		{
+			temp[i] = data[i];
+		}
+		delete[] data;
+		data = temp;
+		length--;
+	}
+
+	void Print() const {
+		if (length == 0) {
+			cout << "massive is empty!\n";
+		}
+		else {
+			cout << "element in massive: ";
+			for (int i = 0; i < length; i++)
+			{
+				cout << data[i] << " ";
+			}
+			cout << "\n";
+		}
+	}
+
+	~Array() {
+		cout << "D-TOR\n";
+		if (data != nullptr) {
+			delete[] data;
+		}
+	}
+	Array(const Array& original) {
+		cout << "COPY C-TOR\n";
+		this->length = original.length;
+		this->data = new int[length];
+		for (int i = 0; i < length; i++)
+			this->data[i] = original.data[i];
+	}
+};
+
+int main() {
+	SetConsoleOutputCP(1251);
+	srand(time(0));
+
+	Array a;
+
+	for (int i = 0; i < 1000; i++) {
+		a.AddToFront(i);
+	}
+	a.Print();
+}
